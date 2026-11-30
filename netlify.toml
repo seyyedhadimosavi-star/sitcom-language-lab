@@ -1,0 +1,11 @@
+# The app lives in a subfolder of the repository.
+[build]
+  base = "english-learning-web-app"
+  # Install dependencies as part of the build so vite is available even when
+  # the build runs without a separate install step.
+  command = "npm ci && npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Vite 7 requires Node 20.19+ or 22.12+.
+  NODE_VERSION = "22"
