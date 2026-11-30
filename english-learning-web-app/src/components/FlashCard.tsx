@@ -58,6 +58,10 @@ export default function FlashCard({ card, status, onRate, speak, speakingId, not
 
   const sid = (kind: string) => `${kind}-${card.id}`;
   const isSpeaking = (kind: string) => speakingId === sid(kind);
+  const pronunciationWords =
+    card.pronunciation.homophones.length > 0
+      ? card.pronunciation.homophones.map((item) => item.word)
+      : [card.pronunciation.word];
 
   const copyIdiom = async () => {
     try {
@@ -193,6 +197,11 @@ export default function FlashCard({ card, status, onRate, speak, speakingId, not
             <p className="mt-1.5 text-sm font-medium leading-7 text-amber-50/95 sm:text-[0.95rem]">
               {card.actualMeaning}
             </p>
+            {card.tone && (
+              <p className="mt-2 text-sm font-medium leading-7 text-amber-50/95 sm:text-[0.95rem]">
+                لحن و حس‌وحال: {card.tone}
+              </p>
+            )}
           </div>
 
           {/* گرید: تحت‌اللفظی + اصطلاح کلیدی */}
@@ -230,25 +239,27 @@ export default function FlashCard({ card, status, onRate, speak, speakingId, not
             </div>
           </div>
 
-          {/* تلفظ through */}
+          {/* تلفظ اصطلاح */}
           <div className="relative mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
             <p className="text-[11px] font-extrabold tracking-wide text-white/50">تلفظ</p>
             <p className="font-mono2 text-sm font-semibold text-teal-300" dir="ltr">
-              through /θruː/
+              {card.pronunciation.word} {card.pronunciation.ipa}
             </p>
-            <span className="text-xs font-medium text-white/65">
-              هم‌تلفظ با <b className="text-amber-200">threw</b> (پرت کرد)
-            </span>
+            {card.pronunciation.homophones.slice(1).map((homophone) => (
+              <span key={homophone.word} className="text-xs font-medium text-white/65">
+                هم‌تلفظ با <b className="text-amber-200">{homophone.word}</b> ({homophone.fa})
+              </span>
+            ))}
             <div className="mr-auto flex items-center gap-2">
-              {["through", "threw"].map((w) => (
+              {pronunciationWords.map((word) => (
                 <button
-                  key={w}
-                  onClick={() => speak(w, sid(w), 0.8)}
+                  key={word}
+                  onClick={() => speak(word, sid(word), 0.8)}
                   className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 font-mono2 text-xs font-bold text-amber-100/90 transition-all hover:border-amber-500/40 hover:text-amber-200"
                   dir="ltr"
                 >
-                  <Volume2 size={12} strokeWidth={2.6} className={isSpeaking(w) ? "text-amber-400" : ""} />
-                  {w}
+                  <Volume2 size={12} strokeWidth={2.6} className={isSpeaking(word) ? "text-amber-400" : ""} />
+                  {word}
                 </button>
               ))}
             </div>

@@ -99,6 +99,24 @@ export default function DetailSections({ card, speak, speakingId, notify }: Deta
     idiom: "text-rose-700 dark:text-rose-300",
     rest: "text-[var(--ink)]",
   };
+  const roleDotColor: Record<string, string> = {
+    aux: "bg-amber-500",
+    verb: "bg-teal-500",
+    idiom: "bg-rose-500",
+    rest: "bg-[var(--muted)]",
+  };
+  const grammarLegend =
+    card.grammar.legend ??
+    [
+      { role: "aux" as const, label: "فعل کمکی + ing" },
+      { role: "verb" as const, label: "ضمیر ملکی" },
+      { role: "idiom" as const, label: "«teeth» ثابت است" },
+    ];
+  const tableHeaders = card.grammar.tableHeaders ?? {
+    subject: "فاعل",
+    possessive: "ضمیر ملکی",
+    example: "Example",
+  };
 
   return (
     <div className="flex flex-col gap-3">
@@ -124,8 +142,8 @@ export default function DetailSections({ card, speak, speakingId, notify }: Deta
       <AccItem
         id="origin"
         icon={<Landmark size={20} strokeWidth={2.1} />}
-        title="ریشهٔ اصطلاح — از قرن چهاردهم"
-        subtitle="چطور «گلو» به «دندان‌ها» رسید؟"
+        title="ریشه و کاربرد اصطلاح"
+        subtitle="از شکل اولیه تا کاربرد امروزی"
         open={open.includes("origin")}
         onToggle={toggle}
       >
@@ -161,7 +179,7 @@ export default function DetailSections({ card, speak, speakingId, notify }: Deta
         id="grammar"
         icon={<Braces size={20} strokeWidth={2.1} />}
         title="ساختار گرامری"
-        subtitle="حال استمراری + تطبیق ضمیر ملکی با فاعل"
+        subtitle="ساختار جمله و نقش اجزای آن"
         open={open.includes("grammar")}
         onToggle={toggle}
       >
@@ -175,9 +193,12 @@ export default function DetailSections({ card, speak, speakingId, notify }: Deta
             ))}
           </p>
           <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs font-semibold text-[var(--muted)]" dir="rtl">
-            <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-amber-500" /> فعل کمکی + ing</span>
-            <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-teal-500" /> ضمیر ملکی</span>
-            <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-rose-500" /> «teeth» ثابت است</span>
+            {grammarLegend.map((item) => (
+              <span key={item.role} className="flex items-center gap-1.5">
+                <i className={`h-2.5 w-2.5 rounded-full ${roleDotColor[item.role]}`} />
+                {item.label}
+              </span>
+            ))}
           </div>
         </div>
 
@@ -191,9 +212,9 @@ export default function DetailSections({ card, speak, speakingId, notify }: Deta
           <table className="w-full min-w-[440px] text-center text-sm">
             <thead>
               <tr className="bg-[var(--surface-2)] text-xs uppercase tracking-wider text-[var(--muted)]">
-                <th className="px-3 py-2.5 font-extrabold">فاعل</th>
-                <th className="px-3 py-2.5 font-extrabold">ضمیر ملکی</th>
-                <th className="px-3 py-2.5 text-left font-extrabold" dir="ltr">Example</th>
+                <th className="px-3 py-2.5 font-extrabold">{tableHeaders.subject}</th>
+                <th className="px-3 py-2.5 font-extrabold">{tableHeaders.possessive}</th>
+                <th className="px-3 py-2.5 text-left font-extrabold" dir="ltr">{tableHeaders.example}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--line)]">
@@ -217,33 +238,60 @@ export default function DetailSections({ card, speak, speakingId, notify }: Deta
       <AccItem
         id="pronunciation"
         icon={<Volume2 size={20} strokeWidth={2.1} />}
-        title="تلفظ: through /θruː/"
-        subtitle="هم‌تلفظ با threw — تفاوت فقط در املاست"
+        title={`تلفظ: ${card.pronunciation.word} ${card.pronunciation.ipa}`}
+        subtitle={
+          card.pronunciation.homophones.length > 1
+            ? `هم‌تلفظ با ${card.pronunciation.homophones[1].word} — تفاوت فقط در املاست`
+            : "تلفظ اصطلاح کلیدی"
+        }
         open={open.includes("pronunciation")}
         onToggle={toggle}
       >
         <div className="flex flex-col items-center gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] p-5 sm:flex-row sm:justify-center sm:gap-6">
-          {card.pronunciation.homophones.map((h, i) => (
-            <div key={h.word} className="flex items-center gap-3.5">
+          {card.pronunciation.homophones.length > 0 ? (
+            card.pronunciation.homophones.map((h, i) => (
+              <div key={h.word} className="flex items-center gap-3.5">
+                <button
+                  onClick={() => speak(h.word, `homo-${h.word}`, 0.8)}
+                  className={`group flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-2xl border transition-all duration-200 ${
+                    isSpeaking(`homo-${h.word}`)
+                      ? "speaking border-amber-500/60 bg-amber-400/20 text-amber-600 dark:text-amber-300"
+                      : "border-[var(--line-strong)] bg-[var(--surface)] text-[var(--accent-strong)] hover:border-amber-500/50 dark:text-amber-400"
+                  }`}
+                  aria-label={`پخش تلفظ ${h.word}`}
+                >
+                  <Volume2 size={22} strokeWidth={2.1} />
+                  <span className="font-mono2 mt-1 text-xs font-bold" dir="ltr">{h.word}</span>
+                </button>
+                <div className="max-w-[150px]">
+                  <p className="font-mono2 text-sm font-bold text-[var(--ink-2)]" dir="ltr">{h.ipa}</p>
+                  <p className="mt-0.5 text-xs leading-5 text-[var(--muted)]">{h.fa}</p>
+                </div>
+                {i < card.pronunciation.homophones.length - 1 && (
+                  <span className="font-display mx-1 hidden text-2xl font-black text-[var(--muted)] sm:block">=</span>
+                )}
+              </div>
+            ))
+          ) : (
+            <div className="flex items-center gap-3.5">
               <button
-                onClick={() => speak(h.word, `homo-${h.word}`, 0.8)}
+                onClick={() => speak(card.pronunciation.word, `homo-${card.pronunciation.word}`, 0.8)}
                 className={`group flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-2xl border transition-all duration-200 ${
-                  isSpeaking(`homo-${h.word}`)
+                  isSpeaking(`homo-${card.pronunciation.word}`)
                     ? "speaking border-amber-500/60 bg-amber-400/20 text-amber-600 dark:text-amber-300"
                     : "border-[var(--line-strong)] bg-[var(--surface)] text-[var(--accent-strong)] hover:border-amber-500/50 dark:text-amber-400"
                 }`}
-                aria-label={`پخش تلفظ ${h.word}`}
+                aria-label={`پخش تلفظ ${card.pronunciation.word}`}
               >
                 <Volume2 size={22} strokeWidth={2.1} />
-                <span className="font-mono2 mt-1 text-xs font-bold" dir="ltr">{h.word}</span>
+                <span className="font-mono2 mt-1 text-xs font-bold" dir="ltr">{card.pronunciation.word}</span>
               </button>
               <div className="max-w-[150px]">
-                <p className="font-mono2 text-sm font-bold text-[var(--ink-2)]" dir="ltr">{h.ipa}</p>
-                <p className="mt-0.5 text-xs leading-5 text-[var(--muted)]">{h.fa}</p>
+                <p className="font-mono2 text-sm font-bold text-[var(--ink-2)]" dir="ltr">{card.pronunciation.ipa}</p>
+                <p className="mt-0.5 text-xs leading-5 text-[var(--muted)]">عبارت کلیدی</p>
               </div>
-              {i === 0 && <span className="font-display mx-1 hidden text-2xl font-black text-[var(--muted)] sm:block">=</span>}
             </div>
-          ))}
+          )}
         </div>
 
         <p className="mt-3.5 text-sm font-medium leading-7 text-[var(--ink-2)]">{card.pronunciation.noteFa}</p>
@@ -265,7 +313,10 @@ export default function DetailSections({ card, speak, speakingId, notify }: Deta
           </button>
           <div className="min-w-0">
             <p className="font-mono2 text-sm font-bold leading-6 text-[var(--ink)]" dir="ltr">
-              <HL text={card.pronunciation.tongueTwister} highlight="threw the ball through" />
+              <HL
+                text={card.pronunciation.tongueTwister}
+                highlight={card.pronunciation.tongueTwisterHighlight ?? card.pronunciation.word}
+              />
             </p>
             <p className="mt-0.5 text-xs text-[var(--muted)]">{card.pronunciation.tongueTwisterFa}</p>
           </div>
@@ -332,6 +383,17 @@ export default function DetailSections({ card, speak, speakingId, notify }: Deta
             );
           })}
         </div>
+        {card.relatedIdioms && card.relatedIdioms.length > 0 && (
+          <p className="mt-4 text-sm font-medium leading-7 text-[var(--ink-2)]">
+            اصطلاحات هم‌خانواده: {card.relatedIdioms.map((related, i) => (
+              <span key={related.idiom}>
+                {i > 0 && " · "}
+                {related.idiom}
+                {related.ipa ? ` ${related.ipa}` : ""} — {related.meaningFa}
+              </span>
+            ))}
+          </p>
+        )}
         <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-[var(--muted)]">
           <ArrowLeft size={13} strokeWidth={2.4} />
           وقتی معادل‌ها را بلد باشی، شنیدن این اصطلاح در دیالوگ‌ها خودکار می‌شود.

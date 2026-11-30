@@ -21,7 +21,15 @@ export interface GrammarNote {
   patternParts: { text: string; role: "aux" | "verb" | "idiom" | "rest" }[];
   noteFa: string;
   possessiveTable: { subject: string; possessive: string; example: string }[];
+  tableHeaders?: { subject: string; possessive: string; example: string };
+  legend?: { role: "aux" | "verb" | "idiom" | "rest"; label: string }[];
   extraFa: string;
+}
+
+export interface RelatedIdiom {
+  idiom: string;
+  ipa?: string;
+  meaningFa: string;
 }
 
 export interface VocabCard {
@@ -49,7 +57,9 @@ export interface VocabCard {
   literalMeaning: string;
   /** معنی واقعی و کاربرد */
   actualMeaning: string;
-  /** ریشهٔ اصطلاح */
+  /** لحن و حس‌وحال جمله */
+  tone?: string;
+  /** ریشه یا زمینهٔ کاربرد اصطلاح */
   origin: string;
   originTimeline: { era: string; text: string; current?: boolean }[];
   /** ساختار گرامری */
@@ -64,12 +74,15 @@ export interface VocabCard {
     /** جملهٔ دشوارخوانی نمایشی با هر دو کلمه */
     tongueTwister: string;
     tongueTwisterFa: string;
+    tongueTwisterHighlight?: string;
   };
   /** معادل‌های فارسی — روزمره/استاندارد و محاوره‌ای/کوچه‌بازاری */
   equivalents: {
     standard: string[];
     colloquial: string[];
   };
+  /** اصطلاحات هم‌خانواده */
+  relatedIdioms?: RelatedIdiom[];
   /** مثال‌های کاربردی */
   examples: CardExample[];
   /** تگ‌های آزاد برای جستجوی آینده */
@@ -135,6 +148,7 @@ export const studyCards: VocabCard[] = [
         "صدای /θ/ را بساز: نوک زبان را کمی بین دندان‌های جلو بگذار و هوا را آرام بیرون بده — مثل فارسی‌زبان‌ها «ث» نگو؛ «س» هم نیست!",
       tongueTwister: "I threw the ball through the window.",
       tongueTwisterFa: "توپ را از میان پنجره پرتاب کردم. (هر دو کلمه در یک جمله!)",
+      tongueTwisterHighlight: "threw the ball through",
     },
     equivalents: {
       standard: [
@@ -163,6 +177,90 @@ export const studyCards: VocabCard[] = [
       },
     ],
     tags: ["idiom", "deception", "lying", "b2", "character-dialogue"],
+  },
+  {
+    id: 2,
+    persianTitle: "منظورت رو گرفتم / حرفت رو قبول دارم",
+    englishTitle: "Point Taken",
+    idiom: "Point taken",
+    idiomIpa: "/pɔɪnt ˈteɪ.kən/",
+    targetSentence: "But point taken.",
+    sentenceHighlight: "point taken",
+    category: "اصطلاح (Idiom)",
+    level: "B1",
+    minutes: 5,
+    literalMeaning: "نکته گرفته شد",
+    actualMeaning:
+      "وقتی در یک بحث یا مکالمه، طرف مقابل حرفی می‌زند یا استدلالی می‌آورد که منطقی است، از این عبارت استفاده می‌کنید تا نشان دهید: «حرفت رو فهمیدم، منطقی بود و قبولش دارم» (حتی اگر از شنیدنش خیلی خوشتان نیامده باشد یا هنوز سر مواضع دیگر خود باشید).",
+    tone:
+      "این اصطلاح یک عقب‌نشینی محترمانه یا تسلیم شدن در برابر منطقِ طرف مقابل است. وقتی با کلمهٔ But ترکیب می‌شود، یعنی گوینده اول کمی از خودش دفاع کرده اما در نهایت می‌گوید: «...ولی خب، حرفت درسته».",
+    origin:
+      "«Point taken» شکل کوتاه و محاوره‌ایِ پذیرفتن نکتهٔ طرف مقابل است: صورت کاملِ مجهول می‌تواند «Your point has been taken» باشد و در گفتار، بخش‌هایی که از بافت روشن‌اند حذف می‌شوند.",
+    originTimeline: [
+      { era: "شکل کامل", text: "Your point has been taken — نکتهٔ تو پذیرفته شده است" },
+      { era: "گفتار روزمره", text: "Point taken — حذف Your و has been از جمله", current: true },
+    ],
+    grammar: {
+      pattern: "Your point has been taken.",
+      patternParts: [
+        { text: "Your ", role: "rest" },
+        { text: "point ", role: "idiom" },
+        { text: "has been ", role: "aux" },
+        { text: "taken.", role: "verb" },
+      ],
+      noteFa:
+        "حذف در مکالمه (Ellipsis): شکل کامل در حالت مجهول «Your point has been taken» است. در گفتار روزمره بخش‌های قابل‌فهم از بافت، یعنی «Your» و «has been»، حذف می‌شوند و «Point taken» باقی می‌ماند. شکل کاملِ ساده‌ترِ «Your point is taken» نیز برای توضیح این عبارت به کار می‌رود.",
+      possessiveTable: [
+        {
+          subject: "Your point has been taken.",
+          possessive: "Point taken.",
+          example: "Your و has been در مکالمه حذف شده‌اند.",
+        },
+      ],
+      tableHeaders: {
+        subject: "صورت کامل",
+        possessive: "صورت محاوره‌ای",
+        example: "نکتهٔ حذف",
+      },
+      legend: [
+        { role: "idiom", label: "هستهٔ جمله (point)" },
+        { role: "aux", label: "فعل کمکی در ساختار مجهول" },
+        { role: "verb", label: "قسمت سوم فعل (taken)" },
+      ],
+      extraFa:
+        "در جملهٔ هدف، «But» نشان می‌دهد گوینده پیش‌تر کمی از موضع خودش دفاع کرده است؛ با این حال، نکتهٔ منطقی طرف مقابل را می‌پذیرد.",
+    },
+    pronunciation: {
+      word: "Point taken",
+      ipa: "/pɔɪnt ˈteɪ.kən/",
+      noteFa: "تلفظ عبارت کلیدی «Point taken»: /pɔɪnt ˈteɪ.kən/.",
+      homophones: [],
+      tipFa: "تکیهٔ اصلی روی هجای /ˈteɪ/ در واژهٔ taken است.",
+      tongueTwister: "But point taken—your point has been taken.",
+      tongueTwisterFa: "ولی خب، حرفت رو قبول دارم—نکته‌ات پذیرفته شده.",
+      tongueTwisterHighlight: "point taken",
+    },
+    equivalents: {
+      standard: ["منظورت رو گرفتم", "حرفت رو قبول دارم", "نکته‌ی درستی گفتی"],
+      colloquial: ["حق با توئه", "قبوله، حرفی توش نیست", "باشه، این یه تیکه رو راست می‌گی", "گرفتم چی می‌گی"],
+    },
+    relatedIdioms: [
+      { idiom: "Fair enough", meaningFa: "منطقیه / قبول دارم" },
+      { idiom: "Touché", ipa: "/tuːˈʃeɪ/", meaningFa: "زدی به هدف! / امتیاز برای تو!" },
+    ],
+    examples: [
+      {
+        en: "I still think it’s expensive, but point taken—it will save us a lot of time.",
+        fa: "هنوز فکر می‌کنم گرونه، ولی حرفت رو قبول دارم—خیلی تو وقتمون صرفه‌جویی می‌کنه.",
+        highlight: "point taken",
+      },
+      {
+        en: "A: 'You shouldn't drive when you're this tired.' — B: 'Point taken. I'll call a cab.'",
+        fa: "الف: «وقتی انقدر خسته‌ای نباید رانندگی کنی.» — ب: «حق با توئه / منظورت رو گرفتم. یه تاکسی می‌گیرم.»",
+        highlight: "Point taken",
+      },
+    ],
+    tags: ["idiom", "agreement", "ellipsis", "conversation", "b1"],
   },
 ];
 

@@ -81,8 +81,13 @@ export default function Header({ dark, onToggleTheme, learned, total }: HeaderPr
         {/* ── برچسب اپیزود (دسکتاپ) ── */}
         <div className="hidden items-center gap-2 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] py-1.5 pe-3.5 ps-2.5 lg:flex">
           <Clapperboard size={16} strokeWidth={2.2} className="text-[var(--muted)]" />
-          <span className="font-mono2 text-xs font-semibold text-[var(--ink-2)]" dir="ltr">
-            S01 · E01
+          <span
+            className="font-mono2 text-xs font-semibold text-[var(--ink-2)]"
+            dir="ltr"
+            title="Twanging Your Magic Clanger"
+            aria-label="S08E06 — Twanging Your Magic Clanger"
+          >
+            S08E06
           </span>
         </div>
 
